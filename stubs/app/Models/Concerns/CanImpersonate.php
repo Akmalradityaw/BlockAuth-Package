@@ -32,3 +32,4 @@ trait CanImpersonate
         return User::find($impersonatorId);
     }
 }
+

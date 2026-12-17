@@ -2,7 +2,7 @@
 
 namespace App\Actions\Settings;
 
-use App\Models\AuditLog;
+use App\Events\Settings\OAuthProviderManaged;
 use App\Models\Setting;
 use App\Models\User;
 
@@ -20,12 +20,13 @@ class ManageOAuthProviderAction
             'is_active' => (bool) ($data['is_active'] ?? false),
         ]);
 
-        AuditLog::record(
-            'settings:oauth_provider_created',
-            "Menambahkan provider OAuth baru: {$data['name']} ({$id})",
-            ['provider_id' => $id, 'driver' => $data['driver']],
-            $user
-        );
+        event(new OAuthProviderManaged(
+            operation: 'created',
+            providerId: $id,
+            providerName: $data['name'],
+            driver: $data['driver'],
+            actorId: $user?->id,
+        ));
     }
 
     public function update(string $id, array $data, ?User $user = null): void
@@ -38,25 +39,25 @@ class ManageOAuthProviderAction
             'is_active' => (bool) ($data['is_active'] ?? false),
         ]);
 
-        AuditLog::record(
-            'settings:oauth_provider_updated',
-            "Memperbarui provider OAuth: {$data['name']} ({$id})",
-            ['provider_id' => $id, 'driver' => $data['driver']],
-            $user
-        );
+        event(new OAuthProviderManaged(
+            operation: 'updated',
+            providerId: $id,
+            providerName: $data['name'],
+            driver: $data['driver'],
+            actorId: $user?->id,
+        ));
     }
 
     public function toggle(string $id, ?User $user = null): bool
     {
         $state = Setting::toggleOAuthProvider($id);
 
-        $stateText = $state ? 'diaktifkan' : 'dinonaktifkan';
-        AuditLog::record(
-            'settings:oauth_provider_toggled',
-            "Status provider OAuth {$id} {$stateText}",
-            ['provider_id' => $id, 'is_active' => $state],
-            $user
-        );
+        event(new OAuthProviderManaged(
+            operation: 'toggled',
+            providerId: $id,
+            isActive: $state,
+            actorId: $user?->id,
+        ));
 
         return $state;
     }
@@ -65,12 +66,11 @@ class ManageOAuthProviderAction
     {
         Setting::deleteOAuthProvider($id);
 
-        AuditLog::record(
-            'settings:oauth_provider_deleted',
-            "Menghapus provider OAuth: {$id}",
-            ['provider_id' => $id],
-            $user
-        );
+        event(new OAuthProviderManaged(
+            operation: 'deleted',
+            providerId: $id,
+            actorId: $user?->id,
+        ));
     }
 }
 

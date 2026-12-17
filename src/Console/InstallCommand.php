@@ -58,6 +58,9 @@ class InstallCommand extends Command
         // 6. Copy build configs
         $this->comment('Menyalin konfigurasi Vite, PostCSS, dan Tailwind...');
         $filesystem->copy($stubsPath . '/tailwind.config.js', base_path('tailwind.config.js'));
+        if (file_exists($stubsPath . '/tailwind.preset.cjs')) {
+            $filesystem->copy($stubsPath . '/tailwind.preset.cjs', base_path('tailwind.preset.cjs'));
+        }
         $filesystem->copy($stubsPath . '/postcss.config.js', base_path('postcss.config.js'));
         $filesystem->copy($stubsPath . '/vite.config.js', base_path('vite.config.js'));
 

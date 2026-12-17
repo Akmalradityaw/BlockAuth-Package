@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\Auth\RegisterUserAction;
-use App\DataTransferObjects\RegisterData;
+use App\DataTransferObjects\Auth\RegisterData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\Setting;

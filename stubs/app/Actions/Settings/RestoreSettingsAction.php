@@ -2,7 +2,7 @@
 
 namespace App\Actions\Settings;
 
-use App\Models\AuditLog;
+use App\Events\Settings\SettingsRestored;
 use App\Models\Setting;
 use Illuminate\Http\UploadedFile;
 use InvalidArgumentException;
@@ -60,10 +60,10 @@ class RestoreSettingsAction
             $restoredCount++;
         }
 
-        AuditLog::record('settings:restore', "Memulihkan konfigurasi sistem dari berkas cadangan ({$restoredCount} pengaturan diperbarui)", [
-            'file_name' => $file->getClientOriginalName(),
-            'restored_keys_count' => $restoredCount,
-        ]);
+        event(new SettingsRestored(
+            fileName: $file->getClientOriginalName(),
+            restoredKeysCount: $restoredCount,
+        ));
 
         return $restoredCount;
     }

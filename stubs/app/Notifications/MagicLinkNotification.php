@@ -36,3 +36,4 @@ class MagicLinkNotification extends Notification
             ->line('Jika Anda tidak meminta tautan ini, abaikan email ini. Akun Anda tetap aman.');
     }
 }
+

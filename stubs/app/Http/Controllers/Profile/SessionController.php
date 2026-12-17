@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Profile;
 
+use App\Events\Profile\SessionRevoked;
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -28,7 +28,7 @@ class SessionController extends Controller
             ->delete();
 
         if ($deleted) {
-            AuditLog::record('session:destroy', 'Mencabut satu sesi perangkat aktif', ['session_id' => $id]);
+            event(new SessionRevoked($request->user()?->id, 'single', $id));
 
             return back()->with('success', 'Sesi perangkat berhasil dicabut.');
         }
@@ -60,7 +60,7 @@ class SessionController extends Controller
             ->where('id', '!=', $currentSessionId)
             ->delete();
 
-        AuditLog::record('session:revoke_others', 'Mencabut seluruh sesi perangkat lain');
+        event(new SessionRevoked($request->user()?->id, 'others'));
 
         return back()->with('success', 'Seluruh sesi perangkat lain berhasil dicabut.');
     }

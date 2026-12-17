@@ -6,6 +6,7 @@ use App\Actions\Audit\ExportAuditLogsAction;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Support\AgentParser;
+use App\Support\AuditLogQuery;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -81,12 +82,7 @@ class AuditLogController extends Controller
             ])->count(),
         ];
 
-        $actions = AuditLog::select('action')
-            ->distinct()
-            ->orderBy('action')
-            ->pluck('action')
-            ->values()
-            ->all();
+        $actions = AuditLogQuery::distinctActions();
 
         return Inertia::render('AuditLogs/Index', [
             'logs' => $logs,

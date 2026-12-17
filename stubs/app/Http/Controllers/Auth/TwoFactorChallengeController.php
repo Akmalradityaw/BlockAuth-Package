@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Events\Auth\UserLoggedIn;
+use App\Events\Auth\UserLoginFailed;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\TwoFactorAuthenticator;
@@ -42,7 +44,7 @@ class TwoFactorChallengeController extends Controller
             $code = trim($request->code);
 
             if (! TwoFactorAuthenticator::verifyCode($user->two_factor_secret, $code)) {
-                \App\Models\AuditLog::record('auth:2fa_failed', 'Gagal memverifikasi kode 2FA Authenticator saat login', null, $user);
+                event(new UserLoginFailed(reason: '2fa_totp', userId: $user->id));
 
                 throw ValidationException::withMessages([
                     'code' => ['Kode autentikasi tidak valid atau telah kedaluwarsa.'],
@@ -53,7 +55,7 @@ class TwoFactorChallengeController extends Controller
             $request->session()->forget(['login.2fa.user_id', 'login.2fa.remember']);
             $request->session()->regenerate();
 
-            \App\Models\AuditLog::record('auth:login', 'Berhasil masuk ke sistem via 2FA TOTP', ['method' => 'totp'], $user);
+            event(new UserLoggedIn(userId: $user->id, method: 'totp'));
 
             return redirect()->intended(route('dashboard'))->with('success', 'Verifikasi 2FA berhasil. Selamat datang kembali!');
         }
@@ -66,7 +68,7 @@ class TwoFactorChallengeController extends Controller
             $foundIndex = array_search($recoveryInput, $codes, true);
 
             if ($foundIndex === false) {
-                \App\Models\AuditLog::record('auth:2fa_failed', 'Gagal memverifikasi kode pemulihan darurat saat login', null, $user);
+                event(new UserLoginFailed(reason: '2fa_recovery', userId: $user->id));
 
                 throw ValidationException::withMessages([
                     'recovery_code' => ['Kode pemulihan darurat tidak valid.'],
@@ -82,7 +84,7 @@ class TwoFactorChallengeController extends Controller
             $request->session()->forget(['login.2fa.user_id', 'login.2fa.remember']);
             $request->session()->regenerate();
 
-            \App\Models\AuditLog::record('auth:login', 'Berhasil masuk ke sistem via kode pemulihan darurat 2FA', ['method' => 'recovery_code'], $user);
+            event(new UserLoggedIn(userId: $user->id, method: 'recovery_code'));
 
             return redirect()->intended(route('dashboard'))->with(
                 'info',

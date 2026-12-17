@@ -2,7 +2,7 @@
 
 namespace App\Actions\User;
 
-use App\Models\AuditLog;
+use App\Events\User\UsersBulkActionPerformed;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -41,10 +41,12 @@ class BulkAssignRoleAction
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        AuditLog::record('users:bulk_role', "Mengubah peran {$affectedCount} pengguna menjadi {$targetRole}", [
-            'target_role' => $targetRole,
-            'affected_count' => $affectedCount,
-        ]);
+        event(new UsersBulkActionPerformed(
+            operation: 'role',
+            affectedCount: $affectedCount,
+            targetRole: $targetRole,
+            actorId: $actor->id,
+        ));
 
         return $affectedCount;
     }

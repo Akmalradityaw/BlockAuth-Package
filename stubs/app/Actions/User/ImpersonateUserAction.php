@@ -2,7 +2,7 @@
 
 namespace App\Actions\User;
 
-use App\Models\AuditLog;
+use App\Events\User\ImpersonationStarted;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -33,15 +33,14 @@ class ImpersonateUserAction
 
         Auth::login($target);
 
-        AuditLog::record(
-            'user:impersonate_start',
-            "SuperAdmin {$impersonator->name} ({$impersonator->email}) memulai impersonasi sebagai {$target->name} ({$target->email})",
-            [
-                'impersonator_id' => $impersonator->id,
-                'target_id' => $target->id,
-            ],
-            $target
-        );
+        event(new ImpersonationStarted(
+            impersonatorId: $impersonator->id,
+            impersonatorName: $impersonator->name,
+            impersonatorEmail: $impersonator->email,
+            targetUserId: $target->id,
+            targetName: $target->name,
+            targetEmail: $target->email,
+        ));
 
         return $target;
     }

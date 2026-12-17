@@ -2,7 +2,7 @@
 
 namespace App\Actions\User;
 
-use App\Models\AuditLog;
+use App\Events\User\UsersBulkActionPerformed;
 use App\Models\User;
 
 class BulkVerifyUsersAction
@@ -13,10 +13,11 @@ class BulkVerifyUsersAction
             ->whereNull('email_verified_at')
             ->update(['email_verified_at' => now()]);
 
-        AuditLog::record('users:bulk_verify', "Memverifikasi email {$count} pengguna secara massal", [
-            'verified_count' => $count,
-            'user_ids' => $userIds,
-        ]);
+        event(new UsersBulkActionPerformed(
+            operation: 'verify',
+            affectedCount: $count,
+            targetIds: $userIds,
+        ));
 
         return $count;
     }

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\Auth\SendMagicLinkAction;
+use App\Events\Auth\UserLoggedIn;
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,12 +67,7 @@ class MagicLinkController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        AuditLog::record(
-            'auth:login_magic_link',
-            "Pengguna {$user->name} ({$user->email}) berhasil login melalui Magic Link",
-            ['user_id' => $user->id],
-            $user
-        );
+        event(new UserLoggedIn(userId: $user->id, method: 'magic_link', email: $user->email));
 
         return redirect()->intended(route('dashboard'))->with('success', "Selamat datang kembali, {$user->name}!");
     }

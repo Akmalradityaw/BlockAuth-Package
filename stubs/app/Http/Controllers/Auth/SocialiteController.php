@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\Auth\HandleSocialiteCallbackAction;
-use App\DataTransferObjects\SocialiteData;
+use App\DataTransferObjects\Auth\SocialiteData;
+use App\Events\Auth\UserLoggedIn;
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use App\Support\OAuthProviderRepository;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
@@ -44,11 +44,13 @@ class SocialiteController extends Controller
 
         Auth::login($user, true);
 
-        AuditLog::record('auth:login', 'Berhasil masuk ke sistem via ' . ucfirst($provider), [
-            'provider' => $provider,
-            'driver' => $driver,
-            'email' => $user->email,
-        ], $user);
+        event(new UserLoggedIn(
+            userId: $user->id,
+            method: 'oauth',
+            email: $user->email,
+            provider: $provider,
+            driver: $driver,
+        ));
 
         return redirect()
             ->intended(route('dashboard'))

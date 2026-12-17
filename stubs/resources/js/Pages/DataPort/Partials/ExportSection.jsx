@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import SolidButton from '@/Components/ui/SolidButton';
+import ExportFormatCardGrid from './ExportFormatCardGrid';
+import ExportColumnSelector from './ExportColumnSelector';
+import ExportFilterInputs from './ExportFilterInputs';
 
 export default function ExportSection({
     availableRoles = [],
@@ -11,16 +14,14 @@ export default function ExportSection({
     const [entity, setEntity] = useState(initialEntity); // 'users' | 'audit' | 'settings'
     const [selectedFormat, setSelectedFormat] = useState('csv');
 
-    // Filter Pengguna
+    // Filter Pengguna & Audit
     const [userRole, setUserRole] = useState('');
     const [userStatus, setUserStatus] = useState('');
     const [userSearch, setUserSearch] = useState('');
-
-    // Filter Audit
     const [auditAction, setAuditAction] = useState('');
     const [auditSearch, setAuditSearch] = useState('');
 
-    // Kolom Pengguna
+    // Kolom Pengguna & Audit
     const userColumns = [
         { id: 'id', label: 'ID Pengguna' },
         { id: 'name', label: 'Nama Lengkap' },
@@ -32,7 +33,6 @@ export default function ExportSection({
     ];
     const [selectedUserCols, setSelectedUserCols] = useState(userColumns.map((c) => c.id));
 
-    // Kolom Audit
     const auditColumns = [
         { id: 'id', label: 'ID Log' },
         { id: 'action', label: 'Tipe Aksi' },
@@ -97,9 +97,7 @@ export default function ExportSection({
             {/* Pilihan Entitas Data yang Ingin Diekspor */}
             <div className="card-shell p-6">
                 <h3 className="text-base font-bold text-[#1E1B4B]">Pilih Data yang Ingin Diekspor</h3>
-                <p className="mt-1 text-xs text-slate-500">
-                    Tentukan modul data yang ingin Anda unduh dari sistem.
-                </p>
+                <p className="mt-1 text-xs text-slate-500">Tentukan modul data yang ingin Anda unduh dari sistem.</p>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
                     <button
@@ -187,160 +185,47 @@ export default function ExportSection({
                         </div>
                     )}
 
-                    {/* 1. Pilih Format Berkas (9 Format) */}
-                    <div className="card-shell p-6">
-                        <h3 className="text-base font-bold text-[#1E1B4B]">Format Berkas Output</h3>
-                        <p className="mt-1 text-xs text-slate-500">Pilih salah satu dari 9 format berkas yang didukung.</p>
+                    {/* 1. Format Berkas Output */}
+                    <ExportFormatCardGrid
+                        formats={formats}
+                        selectedFormat={selectedFormat}
+                        onSelectFormat={setSelectedFormat}
+                    />
 
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            {formats.map((fmt) => {
-                                const isSelected = selectedFormat === fmt.id;
-                                return (
-                                    <button
-                                        key={fmt.id}
-                                        type="button"
-                                        onClick={() => setSelectedFormat(fmt.id)}
-                                        className={`flex flex-col text-left rounded-xl border p-3.5 transition-all ${
-                                            isSelected
-                                                ? 'border-[#6D28D9] bg-indigo-50/40 ring-1 ring-[#6D28D9]'
-                                                : 'border-slate-200 bg-white hover:bg-slate-50'
-                                        }`}
-                                    >
-                                        <div className="flex items-center justify-between">
-                                            <span className="font-bold text-sm text-[#1E1B4B]">{fmt.name}</span>
-                                            <span className={`rounded px-1.5 py-0.5 text-[10px] font-mono font-bold ${
-                                                isSelected ? 'bg-[#6D28D9] text-white' : 'bg-slate-100 text-slate-600'
-                                            }`}>
-                                                {fmt.badge}
-                                            </span>
-                                        </div>
-                                        <p className="mt-1 text-xs text-slate-500">{fmt.desc}</p>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
+                    {/* 2. Kolom Data yang Disertakan */}
+                    <ExportColumnSelector
+                        columns={entity === 'users' ? userColumns : auditColumns}
+                        selectedColumns={entity === 'users' ? selectedUserCols : selectedAuditCols}
+                        onToggleColumn={(colId) => {
+                            if (entity === 'users') toggleCol(selectedUserCols, setSelectedUserCols, colId);
+                            else toggleCol(selectedAuditCols, setSelectedAuditCols, colId);
+                        }}
+                        onSelectAll={() => {
+                            if (entity === 'users') setSelectedUserCols(userColumns.map((c) => c.id));
+                            else setSelectedAuditCols(auditColumns.map((c) => c.id));
+                        }}
+                    />
 
-                    {/* 2. Pilih Kolom Data */}
-                    <div className="card-shell p-6">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <h3 className="text-base font-bold text-[#1E1B4B]">Kolom Data yang Disertakan</h3>
-                                <p className="mt-1 text-xs text-slate-500">Centang kolom data yang ingin dimasukkan ke dalam berkas.</p>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    if (entity === 'users') setSelectedUserCols(userColumns.map((c) => c.id));
-                                    else setSelectedAuditCols(auditColumns.map((c) => c.id));
-                                }}
-                                className="btn btn-xs border border-slate-300 bg-white text-[#1E1B4B] hover:bg-slate-50"
-                            >
-                                Pilih Semua Kolom
-                            </button>
-                        </div>
-
-                        <div className="mt-4 grid gap-2.5 sm:grid-cols-2 md:grid-cols-4">
-                            {(entity === 'users' ? userColumns : auditColumns).map((col) => {
-                                const activeCols = entity === 'users' ? selectedUserCols : selectedAuditCols;
-                                const setCols = entity === 'users' ? setSelectedUserCols : setSelectedAuditCols;
-                                const isChecked = activeCols.includes(col.id);
-
-                                return (
-                                    <label
-                                        key={col.id}
-                                        className={`flex items-center gap-2.5 rounded-lg border p-2.5 cursor-pointer text-xs font-semibold ${
-                                            isChecked ? 'border-indigo-300 bg-indigo-50/50 text-[#1E1B4B]' : 'border-slate-200 bg-white text-slate-500'
-                                        }`}
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            checked={isChecked}
-                                            onChange={() => toggleCol(activeCols, setCols, col.id)}
-                                            className="checkbox checkbox-xs checkbox-primary"
-                                        />
-                                        <span>{col.label}</span>
-                                    </label>
-                                );
-                            })}
-                        </div>
-                    </div>
-
-                    {/* 3. Filter Data (Khusus jika tidak ada IDs spesifik) */}
+                    {/* 3. Saring Kriteria Data */}
                     {!(entity === 'users' && selectedIds.length > 0) && (
-                        <div className="card-shell p-6">
-                            <h3 className="text-base font-bold text-[#1E1B4B]">Saring Kriteria Data</h3>
-                            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                {entity === 'users' ? (
-                                    <>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Peran Pengguna</label>
-                                            <select
-                                                value={userRole}
-                                                onChange={(e) => setUserRole(e.target.value)}
-                                                className="select select-bordered select-sm w-full bg-white text-[#1E1B4B]"
-                                            >
-                                                <option value="">Semua Peran</option>
-                                                {availableRoles.map((r) => (
-                                                    <option key={r} value={r}>{r}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Status Verifikasi</label>
-                                            <select
-                                                value={userStatus}
-                                                onChange={(e) => setUserStatus(e.target.value)}
-                                                className="select select-bordered select-sm w-full bg-white text-[#1E1B4B]"
-                                            >
-                                                <option value="">Semua Status</option>
-                                                <option value="verified">Terverifikasi</option>
-                                                <option value="unverified">Belum Verifikasi</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Cari Kata Kunci</label>
-                                            <input
-                                                type="text"
-                                                value={userSearch}
-                                                onChange={(e) => setUserSearch(e.target.value)}
-                                                placeholder="Nama atau email..."
-                                                className="input input-bordered input-sm w-full bg-white text-[#1E1B4B]"
-                                            />
-                                        </div>
-                                    </>
-                                ) : (
-                                    <>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Tipe Aksi Log</label>
-                                            <select
-                                                value={auditAction}
-                                                onChange={(e) => setAuditAction(e.target.value)}
-                                                className="select select-bordered select-sm w-full bg-white text-[#1E1B4B]"
-                                            >
-                                                <option value="">Semua Tipe Aksi</option>
-                                                {actionOptions.map((opt) => (
-                                                    <option key={opt} value={opt}>{opt}</option>
-                                                ))}
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label className="block text-xs font-semibold text-slate-700 mb-1">Cari Kata Kunci</label>
-                                            <input
-                                                type="text"
-                                                value={auditSearch}
-                                                onChange={(e) => setAuditSearch(e.target.value)}
-                                                placeholder="Deskripsi, IP, nama aktor..."
-                                                className="input input-bordered input-sm w-full bg-white text-[#1E1B4B]"
-                                            />
-                                        </div>
-                                    </>
-                                )}
-                            </div>
-                        </div>
+                        <ExportFilterInputs
+                            entity={entity}
+                            availableRoles={availableRoles}
+                            actionOptions={actionOptions}
+                            userRole={userRole}
+                            setUserRole={setUserRole}
+                            userStatus={userStatus}
+                            setUserStatus={setUserStatus}
+                            userSearch={userSearch}
+                            setUserSearch={setUserSearch}
+                            auditAction={auditAction}
+                            setAuditAction={setAuditAction}
+                            auditSearch={auditSearch}
+                            setAuditSearch={setAuditSearch}
+                        />
                     )}
 
-                    {/* Tombol Unduh Ekspor */}
+                    {/* 4. Baris Tombol Unduh Ekspor */}
                     <div className="card-shell p-6 flex items-center justify-between">
                         <div>
                             <p className="text-sm font-bold text-[#1E1B4B]">
