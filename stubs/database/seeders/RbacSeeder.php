@@ -25,6 +25,7 @@ class RbacSeeder extends Seeder
                     'roles:manage',
                     'settings:read',
                     'settings:manage',
+                    'audit_logs:read',
                 ],
             ],
             'Manager' => [

@@ -43,10 +43,10 @@ class AuditLog extends Model
         string $action,
         string $description,
         ?array $properties = null,
-        ?User $user = null
+        User|int|null $user = null
     ): ?self {
         try {
-            $userId = $user ? $user->id : auth()->id();
+            $userId = $user instanceof User ? $user->id : ($user ?? auth()->id());
             $ip = request()?->ip() ?? '127.0.0.1';
             $userAgent = request()?->userAgent();
 

@@ -4,9 +4,10 @@ namespace App\Http\Controllers\Profile;
 
 use App\Actions\Profile\UpdateUserProfileTextAction;
 use App\DataTransferObjects\Profile\UpdateProfileData;
+use App\Events\Profile\AccountDeleted;
+use App\Events\Profile\ProfileUpdated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\UpdateProfileRequest;
-use App\Models\AuditLog;
 use App\Support\AgentParser;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -65,7 +66,7 @@ class ProfileController extends Controller
             UpdateProfileData::fromArray($request->validated())
         );
 
-        AuditLog::record('profile:update', 'Memperbarui data teks profil akun');
+        event(new ProfileUpdated($request->user()?->id));
 
         return back()->with('success', 'Profil berhasil diperbarui.');
     }
@@ -89,10 +90,7 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        AuditLog::record('account:delete', 'Menghapus akun mandiri secara permanen', [
-            'user_id' => $user->id,
-            'email' => $user->email,
-        ], $user);
+        event(new AccountDeleted($user->id, $user->email));
 
         auth()->guard('web')->logout();
 

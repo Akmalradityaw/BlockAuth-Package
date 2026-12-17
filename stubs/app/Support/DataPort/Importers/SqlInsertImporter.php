@@ -50,3 +50,4 @@ class SqlInsertImporter implements ImporterInterface
         return $rows;
     }
 }
+

@@ -35,3 +35,4 @@ class FormulaSanitizer
         return array_map([self::class, 'sanitize'], $row);
     }
 }
+

@@ -40,3 +40,4 @@ class JsonImporter implements ImporterInterface
         return $rows;
     }
 }
+

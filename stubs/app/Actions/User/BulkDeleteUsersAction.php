@@ -2,7 +2,7 @@
 
 namespace App\Actions\User;
 
-use App\Models\AuditLog;
+use App\Events\User\UsersBulkActionPerformed;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -31,10 +31,12 @@ class BulkDeleteUsersAction
             $deletedCount = User::whereIn('id', $filteredIds)->delete();
         });
 
-        AuditLog::record('users:bulk_delete', "Menghapus {$deletedCount} pengguna secara massal", [
-            'deleted_count' => $deletedCount,
-            'target_ids' => $filteredIds,
-        ]);
+        event(new UsersBulkActionPerformed(
+            operation: 'delete',
+            affectedCount: $deletedCount,
+            targetIds: $filteredIds,
+            actorId: $actor->id,
+        ));
 
         return $deletedCount;
     }

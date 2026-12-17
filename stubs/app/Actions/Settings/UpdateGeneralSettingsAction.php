@@ -2,7 +2,7 @@
 
 namespace App\Actions\Settings;
 
-use App\Models\AuditLog;
+use App\Events\Settings\GeneralSettingsUpdated;
 use App\Models\Setting;
 use App\Models\User;
 
@@ -15,12 +15,7 @@ class UpdateGeneralSettingsAction
     {
         Setting::set('maintenance.enabled', $enabled);
 
-        AuditLog::record(
-            'settings:maintenance',
-            $enabled ? 'Mengaktifkan mode pemeliharaan sistem' : 'Menonaktifkan mode pemeliharaan sistem',
-            ['maintenance' => $enabled],
-            $user
-        );
+        event(new GeneralSettingsUpdated('maintenance', ['maintenance' => $enabled], $user?->id));
     }
 
     /**
@@ -36,11 +31,11 @@ class UpdateGeneralSettingsAction
         Setting::set('banner.style', $style);
         Setting::set('banner.enabled', $enabled);
 
-        AuditLog::record('settings:banner', 'Memperbarui pesan banner siaran sistem', [
+        event(new GeneralSettingsUpdated('banner', [
             'text' => $text,
             'style' => $style,
             'enabled' => $enabled,
-        ], $user);
+        ], $user?->id));
     }
 }
 

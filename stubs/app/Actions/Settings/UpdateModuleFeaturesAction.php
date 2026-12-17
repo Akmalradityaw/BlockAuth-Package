@@ -2,7 +2,7 @@
 
 namespace App\Actions\Settings;
 
-use App\Models\AuditLog;
+use App\Events\Settings\ModuleFeaturesUpdated;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -54,21 +54,17 @@ class UpdateModuleFeaturesAction
             Setting::set('app.logo_url', trim((string) $data['app_logo_url']));
         }
 
-        AuditLog::record(
-            'settings:ui_modules_updated',
-            'Memperbarui branding antarmuka dan modul halaman sistem',
-            [
-                'app_name' => $data['app_name'] ?? null,
-                'app_logo_url' => Setting::get('app.logo_url', ''),
-                'features' => [
-                    'users' => $data['users'] ?? null,
-                    'roles' => $data['roles'] ?? null,
-                    'audit_logs' => $data['audit_logs'] ?? null,
-                    'registration' => $data['registration'] ?? null,
-                ],
+        event(new ModuleFeaturesUpdated(
+            appName: $data['app_name'] ?? null,
+            appLogoUrl: (string) Setting::get('app.logo_url', ''),
+            features: [
+                'users' => $data['users'] ?? null,
+                'roles' => $data['roles'] ?? null,
+                'audit_logs' => $data['audit_logs'] ?? null,
+                'registration' => $data['registration'] ?? null,
             ],
-            $user
-        );
+            actorId: $user?->id,
+        ));
     }
 
     protected function deleteStoredLogo(): void

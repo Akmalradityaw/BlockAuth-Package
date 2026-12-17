@@ -2,7 +2,7 @@
 
 namespace App\Actions\Settings;
 
-use App\Models\AuditLog;
+use App\Events\DataPort\DataExported;
 use App\Models\Setting;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -40,10 +40,11 @@ class ExportSettingsAction
             ];
         }
 
-        AuditLog::record('settings:backup', 'Mengunduh cadangan konfigurasi sistem (JSON)', [
-            'format' => $format,
-            'total_keys' => count($payload['settings']),
-        ]);
+        event(new DataExported(
+            entity: 'settings_backup',
+            format: $format,
+            meta: ['total_keys' => count($payload['settings'])],
+        ));
 
         $filename = 'blockauth-settings-backup-' . now()->format('Y-m-d-His') . '.json';
 

@@ -2,7 +2,8 @@
 
 namespace App\Actions\Auth;
 
-use App\Models\AuditLog;
+use App\Events\Auth\UserLockedOut;
+use App\Events\Auth\UserLoginFailed;
 use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
@@ -20,10 +21,7 @@ class AuthenticateUserAction
 
         if (RateLimiter::tooManyAttempts($throttleKey, $maxAttempts)) {
             $seconds = RateLimiter::availableIn($throttleKey);
-            AuditLog::record('auth:lockout', 'Percobaan masuk dibatasi karena melebihi batas percobaan', [
-                'email' => $email,
-                'available_in_seconds' => $seconds,
-            ]);
+            event(new UserLockedOut($email, $seconds));
 
             throw ValidationException::withMessages([
                 'email' => "Terlalu banyak percobaan masuk gagal. Silakan coba lagi dalam {$seconds} detik.",
@@ -35,9 +33,7 @@ class AuthenticateUserAction
         if (! $user || ! Hash::check($password, $user->password)) {
             RateLimiter::hit($throttleKey, $decayMinutes * 60);
 
-            AuditLog::record('auth:failed', 'Percobaan masuk gagal: kredensial tidak cocok', [
-                'email' => $email,
-            ]);
+            event(new UserLoginFailed(reason: 'credentials', email: $email));
 
             throw ValidationException::withMessages([
                 'email' => 'Kredensial yang diberikan tidak cocok dengan data kami.',

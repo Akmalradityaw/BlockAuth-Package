@@ -2,7 +2,7 @@
 
 namespace App\Actions\User;
 
-use App\Models\AuditLog;
+use App\Events\User\ImpersonationStopped;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -26,15 +26,12 @@ class StopImpersonationAction
 
         Auth::login($impersonator);
 
-        AuditLog::record(
-            'user:impersonate_stop',
-            "SuperAdmin {$impersonator->name} mengakhiri impersonasi atas {$target?->name}.",
-            [
-                'impersonator_id' => $impersonator->id,
-                'target_id' => $target?->id,
-            ],
-            $impersonator
-        );
+        event(new ImpersonationStopped(
+            impersonatorId: $impersonator->id,
+            impersonatorName: $impersonator->name,
+            targetUserId: $target?->id,
+            targetName: $target?->name,
+        ));
 
         return $impersonator;
     }

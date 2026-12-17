@@ -4,10 +4,12 @@ namespace App\Http\Controllers\User;
 
 use App\Actions\User\CreateUserAction;
 use App\Actions\User\UpdateUserAction;
+use App\Events\User\UserCreated;
+use App\Events\User\UserDeleted;
+use App\Events\User\UserUpdated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\CreateUserRequest;
 use App\Http\Requests\User\UpdateUserRequest;
-use App\Models\AuditLog;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -89,10 +91,7 @@ class UserController extends Controller
 
         $user = $action->execute($request->validated());
 
-        AuditLog::record('users:create', "Menambahkan pengguna baru: {$user->name}", [
-            'user_id' => $user->id,
-            'email' => $user->email,
-        ]);
+        event(new UserCreated($user->id, $user->name, $user->email, $request->user()?->id));
 
         return back()->with('success', "Pengguna {$user->name} berhasil ditambahkan.");
     }
@@ -106,10 +105,7 @@ class UserController extends Controller
 
         $action->execute($user, $request->validated());
 
-        AuditLog::record('users:update', "Memperbarui data pengguna: {$user->name}", [
-            'user_id' => $user->id,
-            'email' => $user->email,
-        ]);
+        event(new UserUpdated($user->id, $user->name, $user->email, $request->user()?->id));
 
         return back()->with('success', "Data pengguna {$user->name} berhasil diperbarui.");
     }
@@ -127,9 +123,7 @@ class UserController extends Controller
         $userId = $user->id;
         $user->delete();
 
-        AuditLog::record('users:delete', "Menghapus pengguna: {$name}", [
-            'user_id' => $userId,
-        ]);
+        event(new UserDeleted($userId, $name, $request->user()?->id));
 
         return back()->with('success', "Pengguna {$name} berhasil dihapus.");
     }

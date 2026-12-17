@@ -2,7 +2,7 @@
 
 namespace App\Actions\User;
 
-use App\Models\AuditLog;
+use App\Events\DataPort\DataExported;
 use App\Models\User;
 use App\Support\DataPort\DataExporterManager;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -66,12 +66,15 @@ class ExportUsersAction
             }
         };
 
-        AuditLog::record('users:export', "Mengekspor data pengguna (format: {$format})", [
-            'format' => $format,
-            'filters' => $filters,
-            'selected_ids_count' => count($selectedIds),
-            'columns' => $activeCols,
-        ]);
+        event(new DataExported(
+            entity: 'users',
+            format: $format,
+            meta: [
+                'filters' => $filters,
+                'selected_ids_count' => count($selectedIds),
+                'columns' => $activeCols,
+            ],
+        ));
 
         return DataExporterManager::stream($format, $filename, $headers, $rowsGenerator());
     }

@@ -2,7 +2,7 @@
 
 namespace App\Actions\User;
 
-use App\Models\AuditLog;
+use App\Events\DataPort\UsersImported;
 use App\Models\Role;
 use App\Models\User;
 use App\Support\DataPort\DataImporterManager;
@@ -91,11 +91,12 @@ class ImportUsersAction
             throw $e;
         }
 
-        AuditLog::record('users:import', "Mengimpor {$imported} pengguna dari berkas {$file->getClientOriginalName()}", [
-            'imported_count' => $imported,
-            'skipped_count' => $skipped,
-            'file_name' => $file->getClientOriginalName(),
-        ]);
+        event(new UsersImported(
+            importedCount: $imported,
+            skippedCount: $skipped,
+            fileName: $file->getClientOriginalName(),
+            actorId: $actor->id,
+        ));
 
         return [
             'imported' => $imported,

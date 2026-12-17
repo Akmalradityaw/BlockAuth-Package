@@ -2,7 +2,7 @@
 
 namespace App\Actions\Settings;
 
-use App\Models\AuditLog;
+use App\Events\Settings\MailSettingsUpdated;
 use App\Models\Setting;
 use App\Support\MailConfigurator;
 
@@ -24,16 +24,12 @@ class UpdateMailSettingsAction
 
         MailConfigurator::configure();
 
-        AuditLog::record(
-            'settings:mail_updated',
-            "Memperbarui konfigurasi server SMTP ({$data['host']}:{$data['port']})",
-            [
-                'host' => $data['host'],
-                'port' => $data['port'],
-                'encryption' => $data['encryption'],
-                'from_address' => $data['from_address'],
-            ]
-        );
+        event(new MailSettingsUpdated(
+            host: (string) $data['host'],
+            port: (int) $data['port'],
+            encryption: (string) $data['encryption'],
+            fromAddress: (string) $data['from_address'],
+        ));
     }
 }
 

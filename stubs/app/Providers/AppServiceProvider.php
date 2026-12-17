@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Events\Contracts\AuditableEvent;
+use App\Listeners\Audit\RecordAuditLogListener;
 use App\Models\Setting;
 use App\Models\User;
 use App\Policies\UserPolicy;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -19,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(User::class, UserPolicy::class);
+        Event::listen(AuditableEvent::class, RecordAuditLogListener::class);
         \App\Support\MailConfigurator::configure();
 
         Password::defaults(function () {

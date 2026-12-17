@@ -2,7 +2,7 @@
 
 namespace App\Actions\Auth;
 
-use App\Models\AuditLog;
+use App\Events\Auth\MagicLinkSent;
 use App\Models\User;
 use App\Notifications\MagicLinkNotification;
 
@@ -15,12 +15,7 @@ class SendMagicLinkAction
         if ($user) {
             $user->notify(new MagicLinkNotification());
 
-            AuditLog::record(
-                'auth:magic_link_sent',
-                "Tautan login Magic Link dikirimkan ke {$user->email}",
-                ['user_id' => $user->id],
-                $user
-            );
+            event(new MagicLinkSent($user->id, $user->email));
         }
 
         return true;

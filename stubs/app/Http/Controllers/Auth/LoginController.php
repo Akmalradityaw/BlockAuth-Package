@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\Auth\AuthenticateUserAction;
+use App\Events\Auth\UserLoggedIn;
+use App\Events\Auth\UserLoggedOut;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\Setting;
@@ -47,7 +49,7 @@ class LoginController extends Controller
         Auth::login($user, $remember);
         $request->session()->regenerate();
 
-        \App\Models\AuditLog::record('auth:login', 'Berhasil masuk ke sistem', ['email' => $user->email], $user);
+        event(new UserLoggedIn(userId: $user->id, method: 'password', email: $user->email));
 
         return redirect()
             ->intended(route('dashboard'))
@@ -56,7 +58,7 @@ class LoginController extends Controller
 
     public function destroy(Request $request)
     {
-        \App\Models\AuditLog::record('auth:logout', 'Keluar dari sesi sistem');
+        event(new UserLoggedOut($request->user()?->id));
 
         Auth::guard('web')->logout();
         $request->session()->invalidate();

@@ -15,3 +15,4 @@ interface ExporterInterface
      */
     public function stream(string $filename, array $headers, iterable $rows): StreamedResponse;
 }
+

@@ -31,7 +31,7 @@ Modul autentikasi, manajemen profil, direktori pengguna, dan sistem **RBAC granu
 Tambahkan package ke proyek Laravel Anda:
 
 ```bash
-composer require blockauth/blockauth --dev
+composer require hexaverse/blockauth --dev
 ```
 
 *(Atau via local path repository jika dalam tahap pengembangan lokal).*

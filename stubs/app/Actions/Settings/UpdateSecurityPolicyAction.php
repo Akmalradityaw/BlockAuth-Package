@@ -2,7 +2,7 @@
 
 namespace App\Actions\Settings;
 
-use App\Models\AuditLog;
+use App\Events\Settings\SecurityPolicyUpdated;
 use App\Models\Setting;
 
 class UpdateSecurityPolicyAction
@@ -25,14 +25,10 @@ class UpdateSecurityPolicyAction
             Setting::set('auth.must_verify_email', (bool) $data['must_verify_email']);
         }
 
-        AuditLog::record(
-            'settings:security_updated',
-            'Memperbarui kebijakan keamanan kata sandi dan brute force throttling',
-            [
-                'min_length' => $passwordPolicy['min_length'],
-                'max_login_attempts' => $data['max_login_attempts'] ?? 5,
-            ]
-        );
+        event(new SecurityPolicyUpdated(
+            minLength: $passwordPolicy['min_length'],
+            maxLoginAttempts: (int) ($data['max_login_attempts'] ?? 5),
+        ));
     }
 }
 

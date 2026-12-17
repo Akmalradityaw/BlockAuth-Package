@@ -2,7 +2,7 @@
 
 namespace App\Actions\User;
 
-use App\Models\AuditLog;
+use App\Events\User\RolePermissionsSynced;
 use App\Models\Role;
 use App\Models\User;
 
@@ -17,12 +17,7 @@ class SyncRolePermissionsAction
             Role::findOrFail($roleId)->syncPermissions($perms);
         }
 
-        AuditLog::record(
-            'roles:permissions_updated',
-            'Memperbarui matriks hak akses dan izin peran sistem',
-            ['roles_count' => count($matrix)],
-            $actor
-        );
+        event(new RolePermissionsSynced(count($matrix), $actor?->id));
     }
 }
 

@@ -17,7 +17,7 @@ class Setting
 
     public static function all(): array
     {
-        return Cache::rememberForever('app_settings', function () {
+        $load = static function (): array {
             $path = static::path();
 
             if (! File::exists($path)) {
@@ -25,7 +25,22 @@ class Setting
             }
 
             return json_decode(File::get($path), true) ?? [];
-        });
+        };
+
+        try {
+            return Cache::rememberForever('app_settings', $load);
+        } catch (Throwable) {
+            return $load();
+        }
+    }
+
+    public static function forgetCache(): void
+    {
+        try {
+            Cache::forget('app_settings');
+        } catch (Throwable) {
+            // Cache store (mis. database) bisa belum siap saat package:discover atau fresh install.
+        }
     }
 
     public static function get(string $key, mixed $default = null): mixed
@@ -67,7 +82,7 @@ class Setting
 
         file_put_contents($path, json_encode($all, JSON_PRETTY_PRINT), LOCK_EX);
 
-        Cache::forget('app_settings');
+        static::forgetCache();
     }
 
     public static function getEncrypted(string $key, ?string $default = null): ?string

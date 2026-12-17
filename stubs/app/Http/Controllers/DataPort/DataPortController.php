@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\DataPort;
 
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\AuditLogQuery;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -26,12 +26,7 @@ class DataPortController extends Controller
         }
 
         $availableRoles = Role::orderBy('name')->pluck('name')->all();
-        $actionOptions = AuditLog::select('action')
-            ->distinct()
-            ->orderBy('action')
-            ->pluck('action')
-            ->values()
-            ->all();
+        $actionOptions = AuditLogQuery::distinctActions();
 
         return Inertia::render('DataPort/Index', [
             'availableRoles' => $availableRoles,
@@ -39,7 +34,7 @@ class DataPortController extends Controller
             'stats' => [
                 'users_total' => User::count(),
                 'users_verified' => User::whereNotNull('email_verified_at')->count(),
-                'audit_total' => AuditLog::count(),
+                'audit_total' => AuditLogQuery::totalCount(),
                 'settings_total' => count(Setting::all()),
             ],
             'initialMode' => $request->query('mode', 'export'), // 'export' | 'import'
@@ -48,3 +43,4 @@ class DataPortController extends Controller
         ]);
     }
 }
+

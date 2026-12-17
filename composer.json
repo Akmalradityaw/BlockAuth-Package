@@ -1,5 +1,5 @@
 {
-    "name": "blockauth/blockauth",
+    "name": "hexaverse/blockauth",
     "description": "Modular Authentication, Profile Management and Dynamic RBAC Starter Kit for Laravel and Inertia React.",
     "keywords": ["laravel", "auth", "authentication", "rbac", "inertia", "react", "starter-kit"],
     "license": "MIT",

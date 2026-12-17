@@ -60,3 +60,4 @@ class CsvTxtImporter implements ImporterInterface
         return $rows;
     }
 }
+

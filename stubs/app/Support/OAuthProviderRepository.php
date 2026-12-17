@@ -150,7 +150,7 @@ class OAuthProviderRepository
 
         $path = storage_path('app/settings.json');
         file_put_contents($path, json_encode($all, JSON_PRETTY_PRINT), LOCK_EX);
-        \Illuminate\Support\Facades\Cache::forget('app_settings');
+        \App\Models\Setting::forgetCache();
     }
 
     /**
@@ -172,7 +172,7 @@ class OAuthProviderRepository
 
             $path = storage_path('app/settings.json');
             file_put_contents($path, json_encode($all, JSON_PRETTY_PRINT), LOCK_EX);
-            \Illuminate\Support\Facades\Cache::forget('app_settings');
+            \App\Models\Setting::forgetCache();
         }
     }
 

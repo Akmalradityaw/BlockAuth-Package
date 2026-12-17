@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Profile;
 
+use App\Events\Profile\TwoFactorStateChanged;
 use App\Http\Controllers\Controller;
-use App\Models\AuditLog;
 use App\Support\TwoFactorAuthenticator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -72,7 +72,7 @@ class TwoFactorController extends Controller
 
         session()->forget('two_factor_setup_secret');
 
-        AuditLog::record('auth:2fa_enabled', 'Mengaktifkan autentikasi dua faktor (2FA)');
+        event(new TwoFactorStateChanged($user->id, 'enabled'));
 
         return back()->with([
             'success' => 'Autentikasi dua faktor (2FA) berhasil diaktifkan.',
@@ -124,7 +124,7 @@ class TwoFactorController extends Controller
         $user->two_factor_recovery_codes = $codes;
         $user->save();
 
-        AuditLog::record('auth:2fa_regenerate_codes', 'Memperbarui kode pemulihan darurat 2FA akun');
+        event(new TwoFactorStateChanged($user->id, 'recovery_codes_regenerated'));
 
         return back()->with([
             'success' => 'Kode pemulihan darurat baru berhasil dibuat.',
@@ -157,7 +157,7 @@ class TwoFactorController extends Controller
 
         session()->forget('two_factor_setup_secret');
 
-        AuditLog::record('auth:2fa_disabled', 'Menonaktifkan autentikasi dua faktor (2FA) pada akun');
+        event(new TwoFactorStateChanged($user->id, 'disabled'));
 
         return back()->with('success', 'Autentikasi dua faktor berhasil dinonaktifkan.');
     }

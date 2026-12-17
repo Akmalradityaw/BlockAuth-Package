@@ -12,3 +12,4 @@ interface ImporterInterface
      */
     public function parse(string $filePath): array;
 }
+
